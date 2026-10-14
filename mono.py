@@ -63,7 +63,9 @@ def contrast_errors(pal):
             if mode == "dark" and i == 0:
                 continue  # ANSI black is a background color in the dark theme
             need(f"{mode} ansi{i}/bg", color, p["bg"])
-        # comment is dim on purpose, but must stay above whitespace dots
+        # keyword and comment are dim on purpose, but keep their order: keyword > comment > whitespace dots
+        if contrast(p["keyword"], p["bg"]) <= contrast(p["comment"], p["bg"]):
+            errors.append(f"{mode} keyword is not brighter than comment")
         if contrast(p["comment"], p["bg"]) <= contrast(p["noise"], p["bg"]):
             errors.append(f"{mode} comment is not brighter than noise")
         r = p["revdiff"]
@@ -88,13 +90,13 @@ def ghostty(p, mode):
 
 def token_rules(p):
     """TextMate scope rules shared by VS Code and bat. Order matters: later wins on equal scope."""
-    fg, mu, cm = p["fg"], p["muted"], p["comment"]
+    fg, kw, cm = p["fg"], p["keyword"], p["comment"]
     return [
         (["comment", "punctuation.definition.comment"], cm, ""),
         (["keyword", "storage", "storage.type", "storage.modifier", "keyword.control", "keyword.other",
-          "meta.preprocessor", "keyword.control.import"], mu, ""),
+          "meta.preprocessor", "keyword.control.import"], kw, ""),
         # word operators (and, or, not, in, is) read as keywords, symbol operators as plain text
-        (["keyword.operator.logical"], mu, ""),
+        (["keyword.operator.logical"], kw, ""),
         # no bare "meta"/"source" here: Sublime syntaxes (bat) wrap names in meta.generic-name, and such a
         # selector would match the innermost scope and override the function and type colors
         (["keyword.operator", "punctuation", "variable", "entity.name.tag",
@@ -104,7 +106,7 @@ def token_rules(p):
           "variable.other.constant", "markup.inline.raw"], fg, ""),
         # keyword argument names at a call site step back so the values stand out; parameters in a
         # signature and in the body stay plain. Sublime syntaxes (bat) have no call-specific scope.
-        (["variable.parameter.function-call", "meta.function-call.arguments variable.parameter"], mu, ""),
+        (["variable.parameter.function-call", "meta.function-call.arguments variable.parameter"], kw, ""),
         # ...and a lambda's own parameters inside those arguments are not keyword argument names
         (["meta.function.inline variable.parameter"], fg, ""),
         (["string", "punctuation.definition.string"], p["string"], ""),
@@ -214,8 +216,8 @@ def vscode_theme(p, mode):
         return {"foreground": color, "bold": bold, "italic": False, "underline": False}
 
     # parameter.keywordArgument is Pylance's modifier for a keyword argument name at a call site
-    stc = {"comment": sem(p["comment"]), "keyword": sem(mu), "string": sem(p["string"]),
-           "parameter.keywordArgument": sem(mu),
+    stc = {"comment": sem(p["comment"]), "keyword": sem(p["keyword"]), "string": sem(p["string"]),
+           "parameter.keywordArgument": sem(p["keyword"]),
            **{k: sem(p["func"]) for k in ("function", "method", "macro", "decorator")},
            **{f"{k}.{m}": sem(p["func"], True) for k in ("function", "method") for m in ("declaration", "definition")},
            **{k: sem(p["type"]) for k in ("type", "class", "interface", "struct", "enum", "typeParameter")},
@@ -313,7 +315,7 @@ def revdiff(p, mode):
 
 def nvim_block(pal):
     d, l = pal["dark"], pal["light"]
-    keys = ["bg", "black", "fg", "elevated", "subtle", "muted", "comment", "noise",
+    keys = ["bg", "black", "fg", "elevated", "subtle", "muted", "keyword", "comment", "noise",
             "func", "type", "string"]
     state = [("search", "search"), ("visual", "visual"), ("add", "add_bg"), ("remove", "remove_bg"),
              ("change", "change_bg"), ("change_text", "change_text_bg"), ("error", "error"), ("cursor", "cursor")]
@@ -351,7 +353,7 @@ def obsidian_block(pal):
                 f"  --text-warning: {p['warning']};", f"  --text-success: {p['ansi'][2]};",
                 f"  --caret-color: {p['fg']};", f"  --code-background: {p['subtle']};",
                 f"  --code-normal: {p['fg']};", f"  --code-comment: {p['comment']};",
-                f"  --code-keyword: {p['muted']};", f"  --code-important: {p['error']};",
+                f"  --code-keyword: {p['keyword']};", f"  --code-important: {p['error']};",
                 f"  --code-function: {p['func']};", f"  --code-string: {p['string']};",
                 f"  --mono-func: {p['func']};", f"  --mono-type: {p['type']};",
                 f"  --mono-string: {p['string']};", "}", ""]
@@ -363,7 +365,8 @@ def note_tables(pal):
     roles = [("bg", "фон редактора и терминала"), ("fg", "весь основной текст"),
              ("subtle", "строка курсора, боковые панели, вкладки"),
              ("elevated", "границы, выбранный элемент списка, всплывающие окна"),
-             ("muted", "ключевые слова, имена аргументов в вызове, номера строк, второстепенный текст интерфейса"),
+             ("muted", "номера строк, второстепенный текст интерфейса"),
+             ("keyword", "ключевые слова, имена аргументов в вызове"),
              ("comment", "комментарии и докстринги в коде"), ("noise", "пробельные символы, отступные линии"),
              ("func", "функции и методы: объявление (жирным) и вызов"), ("type", "типы и классы"),
              ("string", "строки"),
