@@ -121,7 +121,9 @@ def token_rules(p):
         (["entity.name.function"], p["func"], "bold"),
         # ...calls are not. Python marks the callee as meta.function-call.generic, Sublime syntaxes (bat)
         # as variable.function, Go in VS Code as entity.name.function.support.go (builtins as
-        # entity.name.function.support.builtin.go); decorators count as calls.
+        # entity.name.function.support.builtin.go); decorators count as calls. Known compromise: VS Code's Go
+        # grammar gives a method name in an interface declaration (Size() in `interface { Size() int }`) the
+        # same entity.name.function.support.go with no enclosing scope, so in VS Code it is not bold either.
         (["support.function", "meta.function-call.generic", "variable.function", "variable.annotation",
           "meta.function-call entity.name.function", "entity.name.function.decorator",
           "entity.name.function.support.go", "entity.name.function.support.builtin.go"], p["func"], ""),
@@ -145,8 +147,10 @@ def token_rules(p):
         (["markup.deleted"], p["remove"], None),
         (["markup.changed"], p["change"], None),
         (["invalid"], p["error"], None),
+        # quotes and a prefix (r""" ... """) of a docstring: the string rules above match their innermost scope
         (["string.quoted.docstring", "string.quoted.docstring punctuation.definition.string",
-          "comment.block.documentation"], cm, ""),
+          "string.quoted.docstring storage.type.string.python", "comment.block.documentation",
+          "comment.block.documentation storage.type.string.python"], cm, ""),
         # TODO/FIXME tags are left to editor extensions; the theme only keeps them comment-colored
         (["keyword.codetag.notation"], cm, ""),
     ]
