@@ -124,6 +124,9 @@ def token_rules(p):
         # ...but a Python dunder at its definition (def __init__) is a declaration: Sublime's Python (bat)
         # nests support.function.magic in entity.name.function
         (["entity.name.function support.function.magic"], p["func"], "bold"),
+        # ...and so is a function declared inside call arguments: Lua's meta.function-call (bat) spans them,
+        # so the call rule would match setup({ config = function() ... end })
+        (["meta.function-call.arguments entity.name.function"], p["func"], "bold"),
         (["entity.name.type", "entity.name.struct", "entity.name.interface", "entity.other.inherited-class",
           "support.type", "support.class", "storage.type.primitive", "storage.type.numeric",
           "storage.type.string", "storage.type.boolean", "storage.type.byte", "storage.type.error"],
