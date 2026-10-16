@@ -109,7 +109,9 @@ def token_rules(p):
         (["variable.parameter.function-call", "meta.function-call.arguments variable.parameter"], kw, ""),
         # ...and a lambda's own parameters inside those arguments are not keyword argument names
         (["meta.function.inline variable.parameter"], fg, ""),
-        (["string", "punctuation.definition.string"], p["string"], ""),
+        # a Python prefix (f, r, b) is part of the literal; the type rule keeps storage.type.string for Go's
+        # `string`, and this more specific selector wins over it in VS Code and in bat
+        (["string", "punctuation.definition.string", "storage.type.string.python"], p["string"], ""),
         (["markup.heading", "markup.bold", "entity.name.section"], fg, "bold"),
         (["markup.italic"], fg, "italic"),
         # an escape (\*) inside emphasis keeps it: the constant.character rule above resets the style
@@ -118,9 +120,11 @@ def token_rules(p):
         # functions: the name at its definition is bold...
         (["entity.name.function"], p["func"], "bold"),
         # ...calls are not. Python marks the callee as meta.function-call.generic, Sublime syntaxes (bat)
-        # as variable.function, Go as support.function; decorators count as calls.
+        # as variable.function, Go in VS Code as entity.name.function.support.go (builtins as
+        # entity.name.function.support.builtin.go); decorators count as calls.
         (["support.function", "meta.function-call.generic", "variable.function", "variable.annotation",
-          "meta.function-call entity.name.function", "entity.name.function.decorator"], p["func"], ""),
+          "meta.function-call entity.name.function", "entity.name.function.decorator",
+          "entity.name.function.support.go", "entity.name.function.support.builtin.go"], p["func"], ""),
         # ...but a Python dunder or a Lua metamethod at its definition (def __init__, function mt.__index) is
         # a declaration: Sublime's Python and Lua (bat) nest support.function.* in entity.name.function
         (["entity.name.function support.function.magic", "entity.name.function support.function.metamethod"],
