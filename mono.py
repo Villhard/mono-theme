@@ -152,6 +152,9 @@ def token_rules(p):
         # bare meta.annotation (bat): it prefix-matches meta.annotation.arguments. TypeScript gets only `@` and
         # the called name, its grammar does not set the arguments apart (@Get(path) scopes `path` like the
         # name in @HostListener); the .ts/.tsx suffixes make the selectors beat the call rule in bat.
+        # variable.annotation and punctuation.definition.annotation carry no language suffix on purpose: they
+        # also gray Java, Rust, C# and Scala annotations in bat (@Override, #[derive(...)]) and `@` in Java in
+        # VS Code.
         (["entity.name.function.decorator", "punctuation.definition.decorator",
           "entity.name.function.decorator punctuation.separator.period", "meta.function.decorator support.type",
           "variable.annotation", "punctuation.definition.annotation", "meta.annotation.python meta.qualified-name",
@@ -159,6 +162,9 @@ def token_rules(p):
           "meta.annotation.function.python punctuation.accessor", "meta.annotation.python support.function.builtin",
           "punctuation.decorator.ts", "punctuation.decorator.tsx", "meta.decorator.ts entity.name.function.ts",
           "meta.decorator.tsx entity.name.function.tsx"], kw, ""),
+        # ...but meta.function.decorator (VS Code) spans the call arguments: a builtin type or exception there
+        # (int in response_model=list[int], ValueError) matches the @property selector and gets its type back here
+        (["meta.function.decorator meta.function-call.arguments support.type"], p["type"], ""),
         (["entity.name.type.class", "entity.name.class"], p["type"], "bold"),
         (["markup.underline.link"], p["info"], "underline"),
         (["markup.inserted"], p["add"], None),
