@@ -237,6 +237,9 @@ def vscode_theme(p, mode):
            "parameter.keywordArgument": sem(p["keyword"]),
            **{k: sem(p["func"]) for k in ("function", "method", "macro", "decorator")},
            **{f"{k}.{m}": sem(p["func"], True) for k in ("function", "method") for m in ("declaration", "definition")},
+           # Pylance sends the name of a @property method at its definition as property.declaration. Python only:
+           # the TS service sends property.declaration for a plain class field
+           "property.declaration:python": sem(p["func"], True),
            **{k: sem(p["type"]) for k in ("type", "class", "interface", "struct", "enum", "typeParameter")},
            **{f"{k}.{m}": sem(p["type"], True) for k in ("type", "class", "interface", "struct", "enum")
               for m in ("declaration", "definition")},
