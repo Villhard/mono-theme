@@ -112,12 +112,18 @@ def token_rules(p):
         (["string", "punctuation.definition.string"], p["string"], ""),
         (["markup.heading", "markup.bold", "entity.name.section"], fg, "bold"),
         (["markup.italic"], fg, "italic"),
+        # an escape (\*) inside emphasis keeps it: the constant.character rule above resets the style
+        (["markup.heading constant.character.escape", "markup.bold constant.character.escape"], fg, "bold"),
+        (["markup.italic constant.character.escape"], fg, "italic"),
         # functions: the name at its definition is bold...
         (["entity.name.function"], p["func"], "bold"),
         # ...calls are not. Python marks the callee as meta.function-call.generic, Sublime syntaxes (bat)
         # as variable.function, Go as support.function; decorators count as calls.
         (["support.function", "meta.function-call.generic", "variable.function", "variable.annotation",
           "meta.function-call entity.name.function", "entity.name.function.decorator"], p["func"], ""),
+        # ...but a Python dunder at its definition (def __init__) is a declaration: Sublime's Python (bat)
+        # nests support.function.magic in entity.name.function
+        (["entity.name.function support.function.magic"], p["func"], "bold"),
         (["entity.name.type", "entity.name.struct", "entity.name.interface", "entity.other.inherited-class",
           "support.type", "support.class", "storage.type.primitive", "storage.type.numeric",
           "storage.type.string", "storage.type.boolean", "storage.type.byte", "storage.type.error"],
