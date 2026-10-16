@@ -26,12 +26,11 @@ python3 ~/.config/mono-theme/mono.py --out /tmp/mono-preview
 
 - `palette.toml` - палитра, единственный источник цветов;
 - `mono.py` - генератор тем;
-- `mono-theme.vsix` - расширение VS Code, собирается генератором;
-- `backup/` - конфиги до перехода на тему и промежуточные копии (`*.before-*`).
+- `mono-theme.vsix` - расширение VS Code, собирается генератором.
 
 ## Откат
 
-Скопировать файлы из `backup/` на место, затем:
+Конфиги до перехода на тему лежали в `backup/`; каталог удалён, они остались в истории git. Затем:
 
 ```bash
 agtermctl theme set --light "Catppuccin Latte" --dark "Catppuccin Frappe"
