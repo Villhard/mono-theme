@@ -109,8 +109,10 @@ def token_rules(p):
         # storage.type.format.python, bat scopes the flag storage.modifier.conversion.python
         (["storage.type.format.python", "storage.modifier.conversion.python"], fg, ""),
         # keyword argument names at a call site step back so the values stand out; parameters in a
-        # signature and in the body stay plain. Sublime syntaxes (bat) have no call-specific scope.
-        (["variable.parameter.function-call", "meta.function-call.arguments variable.parameter"], kw, ""),
+        # signature and in the body stay plain. Sublime syntaxes (bat) have no call-specific scope and put
+        # the arguments of a decorator call in meta.annotation.arguments.
+        (["variable.parameter.function-call", "meta.function-call.arguments variable.parameter",
+          "meta.annotation.arguments variable.parameter"], kw, ""),
         # ...and a lambda's own parameters inside those arguments are not keyword argument names
         (["meta.function.inline variable.parameter"], fg, ""),
         # a Python prefix (f, r, b) is part of the literal; the type rule keeps storage.type.string for Go's
@@ -125,11 +127,11 @@ def token_rules(p):
         (["entity.name.function"], p["func"], "bold"),
         # ...calls are not. Python marks the callee as meta.function-call.generic, Sublime syntaxes (bat)
         # as variable.function, Go in VS Code as entity.name.function.support.go (builtins as
-        # entity.name.function.support.builtin.go); decorators count as calls. Known compromise: VS Code's Go
-        # grammar gives a method name in an interface declaration (Size() in `interface { Size() int }`) the
-        # same entity.name.function.support.go with no enclosing scope, so in VS Code it is not bold either.
-        (["support.function", "meta.function-call.generic", "variable.function", "variable.annotation",
-          "meta.function-call entity.name.function", "entity.name.function.decorator",
+        # entity.name.function.support.builtin.go). Known compromise: VS Code's Go grammar gives a method
+        # name in an interface declaration (Size() in `interface { Size() int }`) the same
+        # entity.name.function.support.go with no enclosing scope, so in VS Code it is not bold either.
+        (["support.function", "meta.function-call.generic", "variable.function",
+          "meta.function-call entity.name.function",
           "entity.name.function.support.go", "entity.name.function.support.builtin.go"], p["func"], ""),
         # ...but a Python dunder or a Lua metamethod at its definition (def __init__, function mt.__index) is
         # a declaration: Sublime's Python and Lua (bat) nest support.function.* in entity.name.function
@@ -145,6 +147,18 @@ def token_rules(p):
           "support.type", "support.class", "storage.type.primitive", "storage.type.numeric",
           "storage.type.string", "storage.type.boolean", "storage.type.byte", "storage.type.error"],
          p["type"], ""),
+        # a decorator is declarative syntax, not a call: `@` and the whole dotted name are keyword-gray, its
+        # arguments keep their colors. No bare meta.function.decorator (VS Code): it spans the arguments; no
+        # bare meta.annotation (bat): it prefix-matches meta.annotation.arguments. TypeScript gets only `@` and
+        # the called name, its grammar does not set the arguments apart (@Get(path) scopes `path` like the
+        # name in @HostListener); the .ts/.tsx suffixes make the selectors beat the call rule in bat.
+        (["entity.name.function.decorator", "punctuation.definition.decorator",
+          "entity.name.function.decorator punctuation.separator.period", "meta.function.decorator support.type",
+          "variable.annotation", "punctuation.definition.annotation", "meta.annotation.python meta.qualified-name",
+          "meta.annotation.function.python meta.qualified-name", "meta.annotation.python punctuation.accessor",
+          "meta.annotation.function.python punctuation.accessor", "meta.annotation.python support.function.builtin",
+          "punctuation.decorator.ts", "punctuation.decorator.tsx", "meta.decorator.ts entity.name.function.ts",
+          "meta.decorator.tsx entity.name.function.tsx"], kw, ""),
         (["entity.name.type.class", "entity.name.class"], p["type"], "bold"),
         (["markup.underline.link"], p["info"], "underline"),
         (["markup.inserted"], p["add"], None),
@@ -246,7 +260,7 @@ def vscode_theme(p, mode):
            # rule would make it green
            "string.escapeCharacter": sem(fg),
            "parameter.keywordArgument": sem(p["keyword"]),
-           **{k: sem(p["func"]) for k in ("function", "method", "macro", "decorator")},
+           **{k: sem(p["func"]) for k in ("function", "method", "macro")},
            **{f"{k}.{m}": sem(p["func"], True) for k in ("function", "method") for m in ("declaration", "definition")},
            # Pylance sends the name of a @property method at its definition as property.declaration. Python only:
            # the TS service sends property.declaration for a plain class field
@@ -255,7 +269,12 @@ def vscode_theme(p, mode):
            **{f"{k}.{m}": sem(p["type"], True) for k in ("type", "class", "interface", "struct", "enum")
               for m in ("declaration", "definition")},
            **{k: sem(fg) for k in ("number", "enumMember", "variable", "parameter", "property", "namespace",
-                                   "operator")}}
+                                   "operator")},
+           # Pylance has no decorator type: it marks every name of a decorator expression (not its call
+           # arguments) with the decorator modifier. A type and a modifier weigh the same in VS Code and the
+           # later rule wins, so `*.decorator` must stay after the plain type rules (class.decorator for
+           # @property). `decorator` is the LSP type other servers may send.
+           "decorator": sem(p["keyword"]), "*.decorator": sem(p["keyword"])}
     return json.dumps({"name": f"Mono {mode.title()}", "type": mode, "semanticHighlighting": True,
                        "colors": c, "tokenColors": tc, "semanticTokenColors": stc}, indent=2) + "\n"
 
