@@ -283,7 +283,7 @@ def bat_theme(p, mode):
     })
     for i, (scopes, color, style) in enumerate(token_rules(p)):
         settings = {"foreground": color}
-        if style:
+        if style is not None:
             settings["fontStyle"] = style
         body += entry(f"rule {i}", scopes, settings)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
