@@ -128,11 +128,13 @@ def token_rules(p):
         (["entity.name.function"], p["func"], "bold"),
         # ...calls are not. Python marks the callee as meta.function-call.generic, Sublime syntaxes (bat)
         # as variable.function, Go in VS Code as entity.name.function.support.go (builtins as
-        # entity.name.function.support.builtin.go). Known compromise: VS Code's Go grammar gives a method
-        # name in an interface declaration (Size() in `interface { Size() int }`) the same
-        # entity.name.function.support.go with no enclosing scope, so in VS Code it is not bold either.
+        # entity.name.function.support.builtin.go); a decorator is a call too (entity.name.function.decorator
+        # in VS Code, variable.annotation in bat; `@` and dots stay plain through the punctuation rule).
+        # Known compromise: VS Code's Go grammar gives a method name in an interface declaration (Size() in
+        # `interface { Size() int }`) the same entity.name.function.support.go with no enclosing scope, so in
+        # VS Code it is not bold either.
         (["support.function", "meta.function-call.generic", "variable.function",
-          "meta.function-call entity.name.function",
+          "meta.function-call entity.name.function", "entity.name.function.decorator", "variable.annotation",
           "entity.name.function.support.go", "entity.name.function.support.builtin.go"], p["func"], ""),
         # ...but a Python dunder or a Lua metamethod at its definition (def __init__, function mt.__index) is
         # a declaration: Sublime's Python and Lua (bat) nest support.function.* in entity.name.function
@@ -148,24 +150,6 @@ def token_rules(p):
           "support.type", "support.class", "storage.type.primitive", "storage.type.numeric",
           "storage.type.string", "storage.type.boolean", "storage.type.byte", "storage.type.error"],
          p["type"], ""),
-        # a decorator is declarative syntax, not a call: `@` and the whole dotted name are keyword-gray, its
-        # arguments keep their colors. No bare meta.function.decorator (VS Code): it spans the arguments; no
-        # bare meta.annotation (bat): it prefix-matches meta.annotation.arguments. TypeScript gets only `@` and
-        # the called name, its grammar does not set the arguments apart (@Get(path) scopes `path` like the
-        # name in @HostListener); the .ts/.tsx suffixes make the selectors beat the call rule in bat.
-        # variable.annotation and punctuation.definition.annotation carry no language suffix on purpose: they
-        # also gray Java, Rust, C# and Scala annotations in bat (@Override, #[derive(...)]) and `@` in Java in
-        # VS Code.
-        (["entity.name.function.decorator", "punctuation.definition.decorator",
-          "entity.name.function.decorator punctuation.separator.period", "meta.function.decorator support.type",
-          "variable.annotation", "punctuation.definition.annotation", "meta.annotation.python meta.qualified-name",
-          "meta.annotation.function.python meta.qualified-name", "meta.annotation.python punctuation.accessor",
-          "meta.annotation.function.python punctuation.accessor", "meta.annotation.python support.function.builtin",
-          "punctuation.decorator.ts", "punctuation.decorator.tsx", "meta.decorator.ts entity.name.function.ts",
-          "meta.decorator.tsx entity.name.function.tsx"], kw, ""),
-        # ...but meta.function.decorator (VS Code) spans the call arguments: a builtin type or exception there
-        # (int in response_model=list[int], ValueError) matches the @property selector and gets its type back here
-        (["meta.function.decorator meta.function-call.arguments support.type"], p["type"], ""),
         (["entity.name.type.class", "entity.name.class"], p["type"], "bold"),
         (["markup.underline.link"], p["info"], "underline"),
         (["markup.inserted"], p["add"], None),
@@ -277,11 +261,9 @@ def vscode_theme(p, mode):
               for m in ("declaration", "definition")},
            **{k: sem(fg) for k in ("number", "enumMember", "variable", "parameter", "property", "namespace",
                                    "operator")},
-           # Pylance has no decorator type: it marks every name of a decorator expression (not its call
-           # arguments) with the decorator modifier. A type and a modifier weigh the same in VS Code and the
-           # later rule wins, so `*.decorator` must stay after the plain type rules (class.decorator for
-           # @property). `decorator` is the LSP type other servers may send.
-           "decorator": sem(p["keyword"]), "*.decorator": sem(p["keyword"])}
+           # `decorator` is the LSP type other servers may send; Pylance sends the name's own type
+           # (function.decorator, class.decorator) and the rules above color it like a call
+           "decorator": sem(p["func"])}
     return json.dumps({"name": f"Mono {mode.title()}", "type": mode, "semanticHighlighting": True,
                        "colors": c, "tokenColors": tc, "semanticTokenColors": stc}, indent=2) + "\n"
 
