@@ -104,6 +104,10 @@ def token_rules(p):
         # numbers, True/False/None and other constants: plain text
         (["constant.numeric", "constant.language", "constant.character", "constant.other",
           "variable.other.constant", "markup.inline.raw"], fg, ""),
+        # the conversion flag and format spec of an f-string (!r, :>4) are code inside the interpolation, plain
+        # like its braces; without this rule `storage` makes them keyword-gray. VS Code scopes them
+        # storage.type.format.python, bat scopes the flag storage.modifier.conversion.python
+        (["storage.type.format.python", "storage.modifier.conversion.python"], fg, ""),
         # keyword argument names at a call site step back so the values stand out; parameters in a
         # signature and in the body stay plain. Sublime syntaxes (bat) have no call-specific scope.
         (["variable.parameter.function-call", "meta.function-call.arguments variable.parameter"], kw, ""),
@@ -238,6 +242,9 @@ def vscode_theme(p, mode):
 
     # parameter.keywordArgument is Pylance's modifier for a keyword argument name at a call site
     stc = {"comment": sem(p["comment"]), "keyword": sem(p["keyword"]), "string": sem(p["string"]),
+           # Pylance marks an escape in a string literal with the escapeCharacter modifier; the bare `string`
+           # rule would make it green
+           "string.escapeCharacter": sem(fg),
            "parameter.keywordArgument": sem(p["keyword"]),
            **{k: sem(p["func"]) for k in ("function", "method", "macro", "decorator")},
            **{f"{k}.{m}": sem(p["func"], True) for k in ("function", "method") for m in ("declaration", "definition")},
