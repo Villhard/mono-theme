@@ -80,8 +80,10 @@ def contrast_errors(pal):
 # ---------------------------------------------------------------- ghostty
 
 def ghostty(p, mode):
+    # cursor-text follows the cell: minimum-contrast repaints the cursor block on a highlighted cell
+    # (black on amber), and a fixed bg-colored letter would vanish into it
     lines = [f"# Mono {mode}, {GEN}.", f"background = {p['bg']}", f"foreground = {p['fg']}",
-             f"cursor-color = {p['cursor']}", f"cursor-text = {p['bg']}",
+             f"cursor-color = {p['cursor']}", "cursor-text = cell-background",
              f"selection-background = {p['visual']}", f"selection-foreground = {p['black']}"]
     lines += [f"palette = {i}={c}" for i, c in enumerate(p["ansi"])]
     return "\n".join(lines) + "\n"
