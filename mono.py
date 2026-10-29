@@ -359,7 +359,9 @@ def nvim_block(pal):
     keys = ["bg", "black", "fg", "elevated", "subtle", "muted", "keyword", "comment", "noise",
             "func", "type", "string"]
     state = [("search", "search"), ("visual", "visual"), ("add", "add_bg"), ("remove", "remove_bg"),
-             ("change", "change_bg"), ("change_text", "change_text_bg"), ("error", "error"), ("cursor", "cursor")]
+             ("change", "change_bg"), ("change_text", "change_text_bg"), ("add_fg", "add"), ("remove_fg", "remove"),
+             ("change_fg", "change"), ("error", "error"), ("warning", "warning"), ("info", "info"),
+             ("cursor", "cursor")]
     out = ["local palette = {"]
     out += [f'    {k} = "{d[k]}",' for k in keys] + [""]
     out += [f'    {k} = "{d[src]}",' for k, src in state]
