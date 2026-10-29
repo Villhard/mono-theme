@@ -445,14 +445,16 @@ def replace_between(text, begin, end, body, path):
 # ---------------------------------------------------------------- app-owned keys
 
 def set_keys_in_section(text, section, values, path):
-    start = text.find(f"[{section}]\n")
-    if start < 0:
+    # the app rewrites the file and may indent nested tables and their keys: keep its indentation
+    header = re.search(rf"^[ \t]*\[{re.escape(section)}\]\n", text, flags=re.M)
+    if not header:
         raise SystemExit(f"{path}: section [{section}] not found")
-    end = text.find("\n[", start + 1)
-    end = len(text) if end < 0 else end
+    start = header.start()
+    following = re.compile(r"^[ \t]*\[", flags=re.M).search(text, header.end())
+    end = following.start() if following else len(text)
     block = text[start:end]
     for key, value in values.items():
-        block, n = re.subn(rf'^{re.escape(key)} = .*$', f'{key} = "{value}"', block, flags=re.M)
+        block, n = re.subn(rf'^([ \t]*){re.escape(key)} = .*$', rf'\g<1>{key} = "{value}"', block, flags=re.M)
         if n != 1:
             raise SystemExit(f"{path}: key {key} not found once in [{section}]")
     return text[:start] + block + text[end:]
