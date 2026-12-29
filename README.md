@@ -20,13 +20,12 @@ python3 ~/.config/mono-theme/mono.py --out /tmp/mono-preview
 ```
 
 Спецификация (палитра, семантика кода, что генерируется и где, подвохи по приложениям,
-чеклист для нового приложения): Obsidian vault, заметка `~/Documents/notes/mono-theme.md`.
+чеклист для нового приложения): Obsidian vault, заметка `~/Documents/notes/projects/mono-theme/mono-theme.md`.
 
 Здесь лежат:
 
 - `palette.toml` - палитра, единственный источник цветов;
-- `mono.py` - генератор тем;
-- `mono-theme.vsix` - расширение VS Code, собирается генератором.
+- `mono.py` - генератор тем.
 
 ## Откат
 
@@ -34,8 +33,4 @@ python3 ~/.config/mono-theme/mono.py --out /tmp/mono-preview
 
 ```bash
 agtermctl theme set --light "Catppuccin Latte" --dark "Catppuccin Frappe"
-```
-
-```bash
-code --uninstall-extension local.mono-theme
 ```

@@ -4,7 +4,7 @@
 #   python3 ~/.config/mono-theme/mono.py          # regenerate all apps
 #   python3 ~/.config/mono-theme/mono.py --check  # contrast rules + files in sync
 #
-# Spec and per-app notes: ~/Documents/notes/mono-theme.md
+# Spec and per-app notes: ~/Documents/notes/projects/mono-theme/mono-theme.md
 # Rule: text >= 4.5:1 on its background, except `keyword` and `comment` (dim on purpose)
 # and ANSI black in the dark theme.
 
@@ -21,7 +21,6 @@ visual = "#ffaf00"    # selection
 search = "#00afff"    # search matches
 cursor = "#8787af"    # cursor, focus
 black = "#000000"     # text on visual/search fills
-input = "#f5f5f5"     # input fields (VS Code)
 
 # main actors: the only colored code tokens. Same hue in both themes, APCA contrast matched
 # (about Lc 68 light / 63 dark). Numbers, True, None stay plain `fg`.
@@ -53,18 +52,6 @@ ansi = [
   "#6c6c6c", "#d5005e", "#397939", "#8f6000", "#0069a8", "#875f87", "#007979", "#303030",
 ]
 
-[light.revdiff]
-border = "#cccccc"
-annotation = "#8f6000"
-cursor_fg = "#262626"
-add_fg = "#2e6b2e"
-add_bg = "#c9ecd0"
-remove_fg = "#b3002d"
-remove_bg = "#f0d0d0"
-modify_fg = "#005f87"
-modify_bg = "#d6e8f5"
-search_bg = "#7fd4ff"
-
 [light.obsidian]
 border_hover = "#cccccc"
 hover = "rgba(0, 0, 0, 0.06)"
@@ -84,7 +71,6 @@ visual = "#ffaf00"
 search = "#00afff"
 cursor = "#8787af"
 black = "#000000"
-input = "#262626"
 
 # main actors: the only colored code tokens. Same hue in both themes, APCA contrast matched
 # (about Lc 68 light / 63 dark). Numbers, True, None stay plain `fg`.
@@ -113,25 +99,8 @@ ansi = [
   "#909090", "#ff3f7f", "#afd7af", "#ffd75f", "#5fd7ff", "#d787d7", "#87d7d7", "#ffffff",
 ]
 
-[dark.revdiff]
-border = "#303030"
-annotation = "#ffaf00"
-cursor_fg = "#ffffff"
-add_fg = "#8dda9e"
-add_bg = "#2a3d2a"
-remove_fg = "#ff5f5f"
-remove_bg = "#472023"
-modify_fg = "#5fd7ff"
-modify_bg = "#243447"
-search_bg = "#00afff"
-
 [dark.obsidian]
 border_hover = "#444444"
 hover = "rgba(255, 255, 255, 0.08)"
 active_hover = "rgba(255, 255, 255, 0.12)"
 highlight = "rgba(255, 175, 0, 0.35)"
-
-# agterm draws one sidebar selection for both appearances
-[agterm]
-selection_bg = "#c6c6c6"
-selection_fg = "#262626"
