@@ -1,35 +1,35 @@
 # mono-theme
 
-Single-source monochrome theme generator for macOS terminal and editor tools. All colors live in `palette.toml`.
+Единый генератор монохромной темы для терминала и редакторов на macOS. Все цвета задаются в одном файле — `palette.toml`.
 
-## Targets
+## Поддерживаемые цели
 
 - **Ghostty** (`~/.config/ghostty/themes/mono-{light,dark}`)
 - **bat** (`~/.config/bat/themes/mono-{light,dark}.tmTheme`)
-- **Neovim** (`~/.config/nvim/colors/mono.lua`, updated in place if present)
-- **Obsidian** (`~/Documents/notes/.obsidian/snippets/mono.css` and palette tables, updated in place if present)
+- **Neovim** (`~/.config/nvim/colors/mono.lua`, обновляется на месте, если файл существует)
+- **Obsidian** (`~/Documents/notes/.obsidian/snippets/mono.css` и таблицы палитры, обновляются на месте, если файлы существуют)
 
-## Usage
+## Использование
 
-Generate all present targets from `palette.toml`:
+Сгенерировать темы для всех доступных целей из `palette.toml`:
 
 ```bash
 python3 ~/.config/mono-theme/mono.py
 ```
 
-Check contrast rules and verify that generated files match `palette.toml` (read-only):
+Проверить контрастность и совпадение сгенерированных файлов с палитрой (ничего не записывает):
 
 ```bash
 python3 ~/.config/mono-theme/mono.py --check
 ```
 
-Preview generated output without modifying real files:
+Посмотреть результат без изменения реальных файлов:
 
 ```bash
 python3 ~/.config/mono-theme/mono.py --out /tmp/mono-preview
 ```
 
-## Files
+## Файлы
 
-- `palette.toml` — single source of truth for light and dark palettes
-- `mono.py` — generator and contrast checker (standard library Python 3, no external dependencies)
+- `palette.toml` — единственный источник правды для светлой и тёмной палитр
+- `mono.py` — генератор и проверка контрастности (стандартная библиотека Python 3, без внешних зависимостей)
