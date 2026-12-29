@@ -1,36 +1,35 @@
-# Mono theme
+# mono-theme
 
-Цвета темы для всех приложений задаются в одном месте - `palette.toml`.
-После правки палитры:
+Single-source monochrome theme generator for macOS terminal and editor tools. All colors live in `palette.toml`.
+
+## Targets
+
+- **Ghostty** (`~/.config/ghostty/themes/mono-{light,dark}`)
+- **bat** (`~/.config/bat/themes/mono-{light,dark}.tmTheme`)
+- **Neovim** (`~/.config/nvim/colors/mono.lua`, updated in place if present)
+- **Obsidian** (`~/Documents/notes/.obsidian/snippets/mono.css` and palette tables, updated in place if present)
+
+## Usage
+
+Generate all present targets from `palette.toml`:
 
 ```bash
 python3 ~/.config/mono-theme/mono.py
 ```
 
-Проверка контраста и того, что файлы приложений совпадают с палитрой (ничего не пишет):
+Check contrast rules and verify that generated files match `palette.toml` (read-only):
 
 ```bash
 python3 ~/.config/mono-theme/mono.py --check
 ```
 
-Посмотреть результат без записи в реальные файлы:
+Preview generated output without modifying real files:
 
 ```bash
 python3 ~/.config/mono-theme/mono.py --out /tmp/mono-preview
 ```
 
-Спецификация (палитра, семантика кода, что генерируется и где, подвохи по приложениям,
-чеклист для нового приложения): Obsidian vault, заметка `~/Documents/notes/projects/mono-theme/mono-theme.md`.
+## Files
 
-Здесь лежат:
-
-- `palette.toml` - палитра, единственный источник цветов;
-- `mono.py` - генератор тем.
-
-## Откат
-
-Конфиги до перехода на тему лежали в `backup/`; каталог удалён, они остались в истории git. Затем:
-
-```bash
-agtermctl theme set --light "Catppuccin Latte" --dark "Catppuccin Frappe"
-```
+- `palette.toml` — single source of truth for light and dark palettes
+- `mono.py` — generator and contrast checker (standard library Python 3, no external dependencies)
