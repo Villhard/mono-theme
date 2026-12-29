@@ -310,14 +310,17 @@ def build(pal):
         files[HOME / f".config/bat/themes/mono-{mode}.tmTheme"] = bat_theme(pal[mode], mode)
 
     p = HOME / ".config/nvim/colors/mono.lua"
-    files[p] = replace_between(p.read_text(), "-- mono:begin", "-- mono:end", nvim_block(pal), p)
+    if p.exists():
+        files[p] = replace_between(p.read_text(), "-- mono:begin", "-- mono:end", nvim_block(pal), p)
     p = HOME / "Documents/notes/.obsidian/snippets/mono.css"
-    files[p] = replace_between(p.read_text(), "/* mono:begin */", "/* mono:end */", obsidian_block(pal), p)
+    if p.exists():
+        files[p] = replace_between(p.read_text(), "/* mono:begin */", "/* mono:end */", obsidian_block(pal), p)
     p = HOME / "Documents/notes/projects/mono-theme/mono-theme.md"
-    text = p.read_text()
-    for name, table in note_tables(pal).items():
-        text = replace_between(text, f"<!-- mono:{name} -->", f"<!-- /mono:{name} -->", table, p)
-    files[p] = text
+    if p.exists():
+        text = p.read_text()
+        for name, table in note_tables(pal).items():
+            text = replace_between(text, f"<!-- mono:{name} -->", f"<!-- /mono:{name} -->", table, p)
+        files[p] = text
     return files
 
 
