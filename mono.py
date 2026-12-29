@@ -11,6 +11,7 @@ Spec: ~/Documents/notes/projects/mono-theme/mono-theme.md
 """
 import argparse
 import re
+import shutil
 import subprocess
 import sys
 import tomllib
@@ -370,7 +371,7 @@ def main():
         changed.append(dest)
     for c in changed:
         print(f"wrote {c}")
-    if not args.out and any(p.suffix == ".tmTheme" for p in changed):
+    if not args.out and any(p.suffix == ".tmTheme" for p in changed) and shutil.which("bat"):
         subprocess.run(["bat", "cache", "--build"], check=True, stdout=subprocess.DEVNULL)
         print("rebuilt bat cache")
     print(f"{len(changed)} of {len(files)} targets updated")
