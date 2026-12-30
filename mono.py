@@ -307,7 +307,8 @@ def build(pal):
     """Return {path: bytes} for every target, reading hand-written files for block/key targets."""
     files = {}
     for mode in MODES:
-        files[HOME / f".config/ghostty/themes/mono-{mode}"] = ghostty(pal[mode], mode)
+        if sys.platform == "darwin":
+            files[HOME / f".config/ghostty/themes/mono-{mode}"] = ghostty(pal[mode], mode)
         files[HOME / f".config/bat/themes/mono-{mode}.tmTheme"] = bat_theme(pal[mode], mode)
 
     p = HOME / ".config/nvim/colors/mono.lua"

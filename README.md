@@ -4,7 +4,7 @@
 
 ## Поддерживаемые цели
 
-- **Ghostty** (`~/.config/ghostty/themes/mono-{light,dark}`)
+- **Ghostty** (`~/.config/ghostty/themes/mono-{light,dark}`, генерируются только на macOS)
 - **bat** (`~/.config/bat/themes/mono-{light,dark}.tmTheme`)
 - **Neovim** (`~/.config/nvim/colors/mono.lua`, обновляется на месте, если файл существует)
 - **Obsidian** (`~/Documents/notes/.obsidian/snippets/mono.css` и таблицы палитры, обновляются на месте, если файлы существуют)
