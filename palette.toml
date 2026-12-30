@@ -5,7 +5,7 @@
 #   python3 ~/.config/mono-theme/mono.py --check  # contrast rules + files in sync
 #
 # Spec and per-app notes: ~/Documents/notes/projects/mono-theme/mono-theme.md
-# Rule: text >= 4.5:1 on its background, except `keyword` and `comment` (dim on purpose)
+# Rule: text >= 4.5:1 on its background, except `comment` (>= 3:1)
 # and ANSI black in the dark theme.
 
 [light]
@@ -14,8 +14,8 @@ fg = "#262626"        # all main text
 subtle = "#e4e4e4"    # cursor line, side panels, tabs
 elevated = "#d7d7d7"  # borders, selected list item, popups
 muted = "#626262"     # line numbers, secondary UI text
-keyword = "#7e7e7e"   # keywords and keyword argument names, 3.5 on bg, below 4.5 on purpose
-comment = "#aaaaaa"   # comments and docstrings, 2.0 on bg, dimmer than keywords
+keyword = "#666666"   # keywords and keyword argument names, >= 4.5 on cursor line
+comment = "#828282"   # comments and docstrings, >= 3 on cursor line
 noise = "#cccccc"     # whitespace characters, indent guides
 visual = "#ffaf00"    # selection
 search = "#00afff"    # search matches
@@ -64,8 +64,8 @@ fg = "#dadada"
 subtle = "#262626"
 elevated = "#303030"
 muted = "#909090"
-keyword = "#717171"
-comment = "#4c4c4c"
+keyword = "#8c8c8c"
+comment = "#6f6f6f"
 noise = "#3a3a3a"
 visual = "#ffaf00"
 search = "#00afff"

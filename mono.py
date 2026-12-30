@@ -48,9 +48,9 @@ def contrast_errors(pal):
 
     for mode in MODES:
         p = pal[mode]
-        for role in ("fg", "muted"):
+        for role in ("fg", "muted", "keyword", "comment"):
             for surface in ("bg", "subtle"):
-                need(f"{mode} {role}/{surface}", p[role], p[surface])
+                need(f"{mode} {role}/{surface}", p[role], p[surface], 3 if role == "comment" else 4.5)
         need(f"{mode} fg/elevated", p["fg"], p["elevated"])
         for role in ("add", "remove", "change", "error", "warning", "info", "func", "type", "string"):
             need(f"{mode} {role}/bg", p[role], p["bg"])
