@@ -3,6 +3,7 @@
 
     python3 mono.py            write all targets
     python3 mono.py --check    contrast rules + every target matches palette.toml
+    python3 mono.py --skip-vault  omit Obsidian files during environment updates
     python3 mono.py --out DIR  write targets under DIR instead of their real paths
 
 Targets are whole generated files, blocks between `mono:begin`/`mono:end`
@@ -361,7 +362,7 @@ def set_conf_keys(text, values, path):
 
 # ---------------------------------------------------------------- targets
 
-def build(pal, *, preview=False):
+def build(pal, *, preview=False, skip_vault=False):
     """Return {path: bytes} for every target, reading hand-written files for block/key targets."""
     files = {}
     for mode in MODES:
@@ -374,6 +375,8 @@ def build(pal, *, preview=False):
     p = HOME / ".config/nvim/colors/mono.lua"
     if p.exists():
         files[p] = replace_between(p.read_text(), "-- mono:begin", "-- mono:end", nvim_block(pal), p)
+    if skip_vault:
+        return files
     p = HOME / "Documents/notes/.obsidian/snippets/mono.css"
     if p.exists():
         files[p] = replace_between(p.read_text(), "/* mono:begin */", "/* mono:end */", obsidian_block(pal), p)
@@ -399,6 +402,7 @@ def same(path, content):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="verify contrast and that files match the palette")
+    ap.add_argument("--skip-vault", action="store_true", help="leave the Obsidian vault untouched")
     ap.add_argument("--out", type=Path, help="write targets under this directory instead of real paths")
     args = ap.parse_args()
 
@@ -406,7 +410,7 @@ def main():
     errors = contrast_errors(pal)
     for e in errors:
         print(f"contrast: {e}")
-    files = build(pal, preview=args.out is not None and not args.check)
+    files = build(pal, preview=args.out is not None and not args.check, skip_vault=args.skip_vault)
 
     if args.check:
         stale = [str(p) for p, c in files.items() if not same(p, c)]
