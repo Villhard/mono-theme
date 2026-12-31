@@ -1,6 +1,6 @@
 # mono-theme
 
-Единый генератор монохромной темы для терминала и редакторов на macOS. Все цвета задаются в одном файле — `palette.toml`.
+Единый генератор Mono для терминала, редакторов и Ting на macOS. Все цвета задаются в `palette.toml`.
 
 ## Поддерживаемые цели
 
@@ -8,6 +8,7 @@
 - **bat** (`~/.config/bat/themes/mono-{light,dark}.tmTheme`)
 - **Neovim** (`~/.config/nvim/colors/mono.lua`, обновляется на месте, если файл существует)
 - **Obsidian** (`~/Documents/notes/.obsidian/snippets/mono.css` и таблицы палитры, обновляются на месте, если файлы существуют)
+- **Ting** (только на macOS при наличии `~/.config/ting/config.json`). Генератор задаёт `appearance = "system"` и обе палитры `theme`. Ting подхватывает их без перезапуска.
 
 ## Использование
 
@@ -28,6 +29,8 @@ python3 ~/.config/mono-theme/mono.py --check
 ```bash
 python3 ~/.config/mono-theme/mono.py --out /tmp/mono-preview
 ```
+
+Для Ting в каталог предпросмотра попадают только `appearance` и `theme`. Этот фрагмент нельзя подставлять вместо всего конфига.
 
 ## Файлы
 
