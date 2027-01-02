@@ -9,6 +9,8 @@
 - **Neovim** (`~/.config/nvim/colors/mono.lua`, обновляется на месте, если файл существует)
 - **Obsidian** (`~/Documents/notes/.obsidian/snippets/mono.css` и таблицы палитры, обновляются на месте, если файлы существуют)
 - **Ting** (только на macOS при наличии `~/.config/ting/config.json`). Генератор задаёт `appearance = "system"` и обе палитры `theme`. Ting подхватывает их без перезапуска.
+- **bb** (при наличии `~/.bb`). Генерирует `~/.bb/theme/mono/theme.css` (палитра, ANSI, шрифты JetBrains Mono без лигатур и масштаб типографики) и подсветку кода `pierre-{light,dark}.json`. Активируется через `bb theme set mono`.
+- **T3 Code** (при наличии `~/.t3/userdata`). Генерирует `~/.t3/userdata/themes/mono.json` со светлой и тёмной палитрами; активируется полем `defaultTheme = "mono"` в `~/.t3/userdata/settings.json`.
 
 ## Использование
 
